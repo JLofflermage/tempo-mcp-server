@@ -25,7 +25,17 @@ export const envSchema = z.object({
   JIRA_EMAIL: z.string().min(1, 'JIRA_EMAIL is required').optional(),
   // Optional auth type: 'basic' (default) or 'bearer'
   JIRA_AUTH_TYPE: z.enum(['basic', 'bearer']).optional(),
+  // Optional cloudId for bearer token authentication (if not provided, will be fetched automatically)
+  JIRA_CLOUD_ID: z
+    .string()
+    .min(1, 'JIRA_CLOUD_ID must not be empty')
+    .optional(),
   JIRA_TEMPO_ACCOUNT_CUSTOM_FIELD_ID: z.string().optional(),
+  // Optional user email for creating worklogs for a different user than the authenticated one
+  JIRA_USER_EMAIL: z
+    .string()
+    .email('JIRA_USER_EMAIL must be a valid email')
+    .optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -132,11 +142,22 @@ export interface Config {
     email?: string;
     authType?: 'basic' | 'bearer';
     /**
+     * Cloud ID for bearer token authentication with scoped APIs.
+     * If not provided, will be fetched automatically from /_edge/tenant_info.
+     * Example: "cb60c8e2-3f19-47cd-a0ab-2873063dc5f0"
+     */
+    cloudId?: string;
+    /**
      * The id of the custom Jira field Id which links jira issues to Tempo accounts.
      * This must be set if your organization has configured a mandatory tempo custom work attribute of type "Account".
      * Example: "10234"
      */
     tempoAccountCustomFieldId?: string;
+    /**
+     * User email for creating worklogs for a different user than the authenticated one.
+     * If set, worklogs will be created for this user instead of the authenticated service account.
+     */
+    userEmail?: string;
   };
   server: { name: string; version: string };
 }

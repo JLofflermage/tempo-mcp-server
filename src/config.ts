@@ -38,13 +38,24 @@ const config: Config = {
     token: env.JIRA_API_TOKEN,
     email: env.JIRA_EMAIL || undefined,
     authType: (env.JIRA_AUTH_TYPE as 'basic' | 'bearer') || 'basic',
+    cloudId: env.JIRA_CLOUD_ID || undefined,
     tempoAccountCustomFieldId:
       env.JIRA_TEMPO_ACCOUNT_CUSTOM_FIELD_ID || undefined,
+    userEmail: env.JIRA_USER_EMAIL || undefined,
   },
   server: {
     name: 'tempo-mcp-server',
     version: '1.0.0',
   },
 };
+
+// Debug: log configuration on startup
+console.error('[DEBUG] Config loaded:', {
+  jiraEmail: config.jiraApi.email,
+  jiraUserEmail: config.jiraApi.userEmail,
+  jiraAuthType: config.jiraApi.authType,
+  jiraBaseUrl: config.jiraApi.baseUrl,
+  jiraCloudId: config.jiraApi.cloudId,
+});
 
 export default config;

@@ -7,7 +7,11 @@ import {
   WorklogEntry,
 } from './types.js';
 import config from './config.js';
-import { getCurrentUserAccountId, getIssue } from './jira.js';
+import {
+  getCurrentUserAccountId,
+  getUserAccountIdByEmail,
+  getIssue,
+} from './jira.js';
 import { formatError, getIssueKeysMap, calculateEndTime } from './utils.js';
 
 // API client for Tempo
@@ -21,13 +25,18 @@ const api = axios.create({
 
 /**
  * Retrieve worklogs for the configured user within a date range
+ * If JIRA_USER_EMAIL is set, retrieves worklogs for that user instead
  */
 export async function retrieveWorklogs(
   startDate: string,
   endDate: string,
 ): Promise<ToolResponse> {
   try {
-    const accountId = await getCurrentUserAccountId();
+    // Check if a specific user email is configured (for getting worklogs of another user)
+    const userEmail = config.jiraApi.userEmail;
+    const accountId = userEmail
+      ? await getUserAccountIdByEmail(userEmail)
+      : await getCurrentUserAccountId();
 
     // Fetch all pages of worklogs
     let allWorklogs: any[] = [];
@@ -135,7 +144,11 @@ export async function createWorklog(
   try {
     // Get issue ID and account ID
     const issue = await getIssue(issueKey);
-    const accountId = await getCurrentUserAccountId();
+    // Check if a specific user email is configured (for creating worklogs for another user)
+    const userEmail = config.jiraApi.userEmail;
+    const accountId = userEmail
+      ? await getUserAccountIdByEmail(userEmail)
+      : await getCurrentUserAccountId();
 
     const account = await fetchTempoAccountFromIssue(issue);
 
@@ -194,7 +207,15 @@ export async function bulkCreateWorklogs(
 ): Promise<ToolResponse> {
   try {
     // Get user account ID
-    const authorAccountId = await getCurrentUserAccountId();
+    // Check if a specific user email is configured (for creating worklogs for another user)
+    const userEmail = config.jiraApi.userEmail;
+    console.error(
+      `[DEBUG] Creating worklogs - userEmail: ${userEmail || 'not set, using authenticated user'}`,
+    );
+    const authorAccountId = userEmail
+      ? await getUserAccountIdByEmail(userEmail)
+      : await getCurrentUserAccountId();
+    console.error(`[DEBUG] Using authorAccountId: ${authorAccountId}`);
 
     // Group entries by issue key
     const entriesByIssueKey: Record<string, WorklogEntry[]> = {};
