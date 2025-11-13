@@ -2,11 +2,18 @@ import axios from 'axios';
 import { JiraUser, issueIdSchema, idOrKeySchema } from './types.js';
 import config from './config.js';
 
+// Determine appropriate Authorization header based on configured auth type
+const authType = config.jiraApi.authType || 'basic';
+const authHeader =
+  authType === 'bearer'
+    ? `Bearer ${config.jiraApi.token}`
+    : `Basic ${Buffer.from(`${config.jiraApi.email || ''}:${config.jiraApi.token}`).toString('base64')}`;
+
 // Jira API client with authentication
 const jiraApi = axios.create({
   baseURL: config.jiraApi.baseUrl,
   headers: {
-    Authorization: `Basic ${Buffer.from(`${config.jiraApi.email}:${config.jiraApi.token}`).toString('base64')}`,
+    Authorization: authHeader,
     Accept: 'application/json',
     'Content-Type': 'application/json',
   },
@@ -30,6 +37,13 @@ function formatJiraError(error: unknown, context: string): Error {
  */
 export async function getCurrentUserAccountId(): Promise<string> {
   try {
+    // For bearer tokens, email might be omitted from config. Ensure it's present for this call.
+    if (!config.jiraApi.email) {
+      throw new Error(
+        'JIRA_EMAIL is required to resolve the current user when using Jira APIs that rely on an email lookup',
+      );
+    }
+
     const response = await jiraApi.get<JiraUser[]>('/rest/api/3/user/search', {
       params: { query: config.jiraApi.email },
     });

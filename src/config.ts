@@ -36,7 +36,8 @@ const config: Config = {
   jiraApi: {
     baseUrl: env.JIRA_BASE_URL,
     token: env.JIRA_API_TOKEN,
-    email: env.JIRA_EMAIL,
+    email: env.JIRA_EMAIL || undefined,
+    authType: (env.JIRA_AUTH_TYPE as 'basic' | 'bearer') || 'basic',
     tempoAccountCustomFieldId:
       env.JIRA_TEMPO_ACCOUNT_CUSTOM_FIELD_ID || undefined,
   },

@@ -145,6 +145,56 @@ JIRA_TEMPO_ACCOUNT_CUSTOM_FIELD_ID     # Optional: Custom field ID for Tempo acc
 
 You can set these in your environment or provide them in the MCP client configuration.
 
+### Jira authentication types
+
+This project supports two Jira authentication methods:
+
+- **Basic (default)**: use `JIRA_EMAIL` + `JIRA_API_TOKEN` (encoded as Basic auth)
+- **Bearer (OAuth 2.0)**: use `JIRA_API_TOKEN` as an OAuth bearer token and set `JIRA_AUTH_TYPE=bearer`.
+
+Example: Basic Auth (default)
+
+```json
+{
+  "mcpServers": {
+    "Jira_Tempo": {
+      "command": "npx",
+      "args": ["-y", "@ivelin-web/tempo-mcp-server"],
+      "env": {
+        "TEMPO_API_TOKEN": "...",
+        "JIRA_API_TOKEN": "...",
+        "JIRA_EMAIL": "user@example.com",
+        "JIRA_BASE_URL": "https://your-org.atlassian.net"
+      }
+    }
+  }
+}
+```
+
+Example: OAuth Bearer Token
+
+```json
+{
+  "mcpServers": {
+    "Jira_Tempo": {
+      "command": "npx",
+      "args": ["-y", "@ivelin-web/tempo-mcp-server"],
+      "env": {
+        "TEMPO_API_TOKEN": "...",
+        "JIRA_API_TOKEN": "...",
+        "JIRA_AUTH_TYPE": "bearer",
+        "JIRA_BASE_URL": "https://your-org.atlassian.net"
+      }
+    }
+  }
+}
+```
+
+Notes:
+
+- When using `bearer` auth, `JIRA_EMAIL` is optional. Some operations (like resolving the current user by email) still require an email; provide `JIRA_EMAIL` if you need those features.
+- `JIRA_AUTH_TYPE` accepts `basic` (default) or `bearer`.
+
 ## Tempo Account Configuration
 
 If your Tempo instance requires worklogs to be linked to accounts, set the custom field ID that contains the account information:
